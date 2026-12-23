@@ -1,0 +1,219 @@
+{
+  "entities": {
+    "SiteConfig": {
+      "title": "SiteConfig",
+      "description": "Editable CMS content for the A-TEAM one-page website including navigation, hero, partner logos, services, A/B/C pricing plans, case studies, about, contact image, privacy policy, and footer.",
+      "type": "object",
+      "properties": {
+        "brandName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "logoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "logoOnlyMode": { "type": "boolean" },
+        "headerCtaLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "headerCtaHref": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "navItems": { "type": "array", "description": "Up to 8 top navigation menu items." },
+        "heroKicker": { "type": "string", "minLength": 0, "maxLength": 120 },
+        "heroHeadline": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "heroSubheadline": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "heroPrimaryCtaLabel": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "heroSecondaryCtaLabel": { "type": "string", "minLength": 1, "maxLength": 50 },
+        "heroImageUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "metrics": { "type": "array", "description": "Up to 6 quantitative proof KPIs." },
+        "partnerSectionTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "partnerLogos": { "type": "array", "description": "Up to 20 partner company logos for the horizontal marquee." },
+        "guideTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "guideSubtitle": { "type": "string", "minLength": 1, "maxLength": 360 },
+        "serviceGroups": { "type": "array", "description": "Up to 8 curated service blocks." },
+        "pricingTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "pricingSubtitle": { "type": "string", "minLength": 1, "maxLength": 360 },
+        "pricingTypes": { "type": "array", "description": "Up to 5 pricing types (A, B, C) each with 3 workload-based stages." },
+        "portfolioTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "portfolioSubtitle": { "type": "string", "minLength": 1, "maxLength": 360 },
+        "caseStudies": { "type": "array", "description": "Up to 8 case study cards." },
+        "aboutTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "aboutDescription": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "aboutHighlights": { "type": "array", "description": "Up to 6 bullet highlights." },
+        "processSteps": { "type": "array", "description": "Up to 6 onboarding steps." },
+        "contactTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "contactSubtitle": { "type": "string", "minLength": 1, "maxLength": 360 },
+        "contactImageUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "inquiryCategories": { "type": "array", "description": "Up to 10 selectable inquiry topics." },
+        "privacyPolicyTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "privacyPolicyContent": { "type": "string", "minLength": 1, "maxLength": 8000 },
+        "privacyPolicyVersion": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "footerCompanyName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "footerCeo": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "footerBizNumber": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "footerEcommerceNumber": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "footerAddress": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "footerPhone": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "footerEmail": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "footerPrivacyOfficer": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "socialInstagramUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "socialYoutubeUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "socialBlogUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 }
+      },
+      "required": [
+        "brandName",
+        "logoUrl",
+        "logoOnlyMode",
+        "headerCtaLabel",
+        "headerCtaHref",
+        "navItems",
+        "heroKicker",
+        "heroHeadline",
+        "heroSubheadline",
+        "heroPrimaryCtaLabel",
+        "heroSecondaryCtaLabel",
+        "heroImageUrl",
+        "metrics",
+        "partnerSectionTitle",
+        "partnerLogos",
+        "guideTitle",
+        "guideSubtitle",
+        "serviceGroups",
+        "pricingTitle",
+        "pricingSubtitle",
+        "pricingTypes",
+        "portfolioTitle",
+        "portfolioSubtitle",
+        "caseStudies",
+        "aboutTitle",
+        "aboutDescription",
+        "aboutHighlights",
+        "processSteps",
+        "contactTitle",
+        "contactSubtitle",
+        "contactImageUrl",
+        "inquiryCategories",
+        "privacyPolicyTitle",
+        "privacyPolicyContent",
+        "privacyPolicyVersion",
+        "footerCompanyName",
+        "footerCeo",
+        "footerBizNumber",
+        "footerEcommerceNumber",
+        "footerAddress",
+        "footerPhone",
+        "footerEmail",
+        "footerPrivacyOfficer",
+        "socialInstagramUrl",
+        "socialYoutubeUrl",
+        "socialBlogUrl",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Compressed image asset uploaded by an administrator via file picker.",
+      "type": "object",
+      "properties": {
+        "dataUrl": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 450000,
+          "pattern": "^data:image/(png|jpeg|webp|svg\\+xml);base64,.*$"
+        },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/png", "image/jpeg", "image/webp", "image/svg+xml"]
+        },
+        "sizeBytes": { "type": "integer" },
+        "uploadedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dataUrl", "fileName", "mimeType", "sizeBytes", "uploadedBy", "createdAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Email-only customer inquiry submitted via the Korean PIPA-compliant contact form.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$"
+        },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "privacyAgreed": { "type": "boolean" },
+        "privacyPolicyVersion": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "status": { "type": "string", "enum": ["new", "in_progress", "completed"] },
+        "adminNote": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "email",
+        "category",
+        "message",
+        "privacyAgreed",
+        "privacyPolicyVersion",
+        "status",
+        "adminNote",
+        "createdAt"
+      ]
+    },
+    "VisitorStat": {
+      "title": "VisitorStat",
+      "description": "Daily aggregated visitor count for the admin dashboard analytics overview.",
+      "type": "object",
+      "properties": {
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "views": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["date", "views", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator registry entry.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}$"
+        },
+        "role": { "type": "string", "enum": ["admin"] },
+        "addedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "role", "addedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/siteConfig/{configId}": {
+      "schema": { "$ref": "#/entities/SiteConfig" },
+      "description": "Stores editable website CMS configuration (primary document ID: main)."
+    },
+    "/mediaAssets/{assetId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Stores compressed admin-uploaded image assets. Public single-doc get; strictly admin-only create/delete/list."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Stores email-only customer inquiries with PIPA consent records. Admin-only read/update/delete; validated public create."
+    },
+    "/visitorStats/{dateId}": {
+      "schema": { "$ref": "#/entities/VisitorStat" },
+      "description": "Daily aggregated homepage visitor counts (YYYY-MM-DD). Public atomic +1 increment only; admin-only read/list."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Trusted allowlist of additional admin UIDs managed exclusively by the bootstrapped super-admin."
+    }
+  }
+}

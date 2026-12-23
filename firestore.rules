@@ -1,0 +1,248 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidDateId(id) {
+      return id is string && id.size() == 10 && id.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'ateamshero@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin()
+        || (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    function isValidEmail(val) {
+      return val is string
+        && val.size() >= 5
+        && val.size() <= 160
+        && val.matches('^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$');
+    }
+
+    function isStr(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    // --- Validation Blueprints (modularized within Firestore Rules expression depth limits) ---
+    function siteConfigAllowedKeys() {
+      return [
+        'brandName', 'logoUrl', 'logoOnlyMode', 'headerCtaLabel', 'headerCtaHref', 'navItems',
+        'heroKicker', 'heroHeadline', 'heroSubheadline', 'heroPrimaryCtaLabel',
+        'heroSecondaryCtaLabel', 'heroImageUrl', 'metrics',
+        'partnerSectionTitle', 'partnerLogos',
+        'guideTitle', 'guideSubtitle', 'serviceGroups',
+        'pricingTitle', 'pricingSubtitle', 'pricingTypes',
+        'portfolioTitle', 'portfolioSubtitle', 'caseStudies',
+        'aboutTitle', 'aboutDescription', 'aboutHighlights', 'processSteps',
+        'contactTitle', 'contactSubtitle', 'contactImageUrl', 'inquiryCategories',
+        'privacyPolicyTitle', 'privacyPolicyContent', 'privacyPolicyVersion',
+        'footerCompanyName', 'footerCeo', 'footerBizNumber', 'footerEcommerceNumber',
+        'footerAddress', 'footerPhone', 'footerEmail', 'footerPrivacyOfficer',
+        'socialInstagramUrl', 'socialYoutubeUrl', 'socialBlogUrl',
+        'updatedAt', 'updatedBy'
+      ];
+    }
+
+    function isValidSiteConfigCore(data) {
+      return data.brandName is string && data.brandName.size() >= 1 && data.brandName.size() <= 80
+        && data.logoUrl is string && data.logoUrl.size() <= 500
+        && data.logoOnlyMode is bool
+        && data.heroHeadline is string && data.heroHeadline.size() >= 1 && data.heroHeadline.size() <= 180
+        && data.heroSubheadline is string && data.heroSubheadline.size() <= 500
+        && data.heroImageUrl is string && data.heroImageUrl.size() <= 500
+        && data.aboutDescription is string && data.aboutDescription.size() <= 1200
+        && data.contactImageUrl is string && data.contactImageUrl.size() <= 500
+        && data.privacyPolicyContent is string && data.privacyPolicyContent.size() >= 1 && data.privacyPolicyContent.size() <= 8000
+        && data.socialInstagramUrl is string && data.socialInstagramUrl.size() <= 300
+        && data.socialYoutubeUrl is string && data.socialYoutubeUrl.size() <= 300
+        && data.socialBlogUrl is string && data.socialBlogUrl.size() <= 300
+        && data.updatedAt is timestamp && data.updatedAt == request.time
+        && data.updatedBy is string && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidSiteConfigLists(data) {
+      return data.navItems is list && data.navItems.size() >= 1 && data.navItems.size() <= 8
+        && data.metrics is list && data.metrics.size() >= 1 && data.metrics.size() <= 6
+        && data.partnerLogos is list && data.partnerLogos.size() >= 1 && data.partnerLogos.size() <= 20
+        && data.serviceGroups is list && data.serviceGroups.size() >= 1 && data.serviceGroups.size() <= 8
+        && data.pricingTypes is list && data.pricingTypes.size() >= 1 && data.pricingTypes.size() <= 5
+        && data.caseStudies is list && data.caseStudies.size() >= 1 && data.caseStudies.size() <= 8
+        && data.aboutHighlights is list && data.aboutHighlights.size() >= 1 && data.aboutHighlights.size() <= 6
+        && data.processSteps is list && data.processSteps.size() >= 1 && data.processSteps.size() <= 6
+        && data.inquiryCategories is list && data.inquiryCategories.size() >= 1 && data.inquiryCategories.size() <= 10;
+    }
+
+    function isValidSiteConfig(data) {
+      let allowed = siteConfigAllowedKeys();
+      return data.keys().hasAll(allowed)
+        && data.keys().hasOnly(allowed)
+        && isValidSiteConfigCore(data)
+        && isValidSiteConfigLists(data);
+    }
+
+    function isValidMediaAsset(data) {
+      return data.keys().hasAll(['dataUrl', 'fileName', 'mimeType', 'sizeBytes', 'uploadedBy', 'createdAt'])
+        && data.keys().hasOnly(['dataUrl', 'fileName', 'mimeType', 'sizeBytes', 'uploadedBy', 'createdAt'])
+        && isStr(data.dataUrl, 20, 450000)
+        && data.dataUrl.matches('^data:image/(png|jpeg|webp|svg\\+xml);base64,.*$')
+        && isStr(data.fileName, 1, 160)
+        && data.mimeType is string && data.mimeType in ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml']
+        && data.sizeBytes is int && data.sizeBytes >= 1 && data.sizeBytes <= 450000
+        && isStr(data.uploadedBy, 1, 128) && data.uploadedBy == request.auth.uid
+        && data.createdAt is timestamp && data.createdAt == request.time;
+    }
+
+    function isValidInquiry(data) {
+      return data.keys().hasAll([
+          'email', 'category', 'message', 'privacyAgreed',
+          'privacyPolicyVersion', 'status', 'adminNote', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'email', 'category', 'message', 'privacyAgreed',
+          'privacyPolicyVersion', 'status', 'adminNote', 'createdAt', 'updatedAt'
+        ])
+        && isValidEmail(data.email)
+        && isStr(data.category, 1, 80)
+        && isStr(data.message, 1, 2000)
+        && data.privacyAgreed is bool && data.privacyAgreed == true
+        && isStr(data.privacyPolicyVersion, 1, 30)
+        && data.status is string && data.status in ['new', 'in_progress', 'completed']
+        && isStr(data.adminNote, 0, 1000)
+        && data.createdAt is timestamp;
+    }
+
+    function isValidVisitorStat(data, dateId) {
+      return data.keys().hasAll(['date', 'views', 'updatedAt'])
+        && data.keys().hasOnly(['date', 'views', 'updatedAt'])
+        && data.date is string && data.date == dateId
+        && data.views is int && data.views >= 1
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'role', 'addedBy', 'createdAt'])
+        && data.keys().hasOnly(['email', 'role', 'addedBy', 'createdAt'])
+        && isValidEmail(data.email)
+        && data.role is string && data.role == 'admin'
+        && isStr(data.addedBy, 1, 128) && data.addedBy == request.auth.uid
+        && data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // Editable CMS Configuration (public single-doc get, admin-only list/write)
+    match /siteConfig/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isSignedIn()
+        && isAdmin()
+        && isValidId(configId)
+        && isValidSiteConfig(incoming());
+      allow update: if isSignedIn()
+        && isAdmin()
+        && isValidId(configId)
+        && isValidSiteConfig(incoming());
+      allow delete: if isSignedIn() && isValidId(configId) && isAdmin();
+    }
+
+    // Admin-Uploaded Compressed Media Assets (public single-doc get, admin-only create/delete/list)
+    match /mediaAssets/{assetId} {
+      allow get: if isValidId(assetId);
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(assetId)
+        && isValidMediaAsset(incoming())
+        && isAdmin();
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(assetId) && isAdmin();
+    }
+
+    // Customer Inquiries (email-only PII: validated public create, strictly admin-only read/update/delete)
+    match /inquiries/{inquiryId} {
+      allow get: if isSignedIn() && isValidId(inquiryId) && isAdmin();
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().adminNote == ''
+        && incoming().createdAt == request.time
+        && !('updatedAt' in incoming());
+      allow update: if isSignedIn()
+        && isValidId(inquiryId)
+        && isValidInquiry(incoming())
+        && isAdmin()
+        && incoming().email == existing().email
+        && incoming().category == existing().category
+        && incoming().message == existing().message
+        && incoming().privacyAgreed == existing().privacyAgreed
+        && incoming().privacyPolicyVersion == existing().privacyPolicyVersion
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt is timestamp && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNote', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidId(inquiryId) && isAdmin();
+    }
+
+    // Daily Visitor Statistics (tamper-proof +1 public increment only; strictly admin-only read/list)
+    match /visitorStats/{dateId} {
+      allow get: if isSignedIn() && isValidDateId(dateId) && isAdmin();
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isValidDateId(dateId)
+        && isValidVisitorStat(incoming(), dateId)
+        && incoming().views == 1;
+      allow update: if isValidDateId(dateId)
+        && isValidVisitorStat(incoming(), dateId)
+        && incoming().date == existing().date
+        && incoming().views == existing().views + 1
+        && incoming().diff(existing()).affectedKeys().hasOnly(['views', 'updatedAt']);
+      allow delete: if isSignedIn() && isValidDateId(dateId) && isAdmin();
+    }
+
+    // Trusted Admin Registry (strictly managed by bootstrapped verified admin)
+    match /admins/{adminUid} {
+      allow get: if isSignedIn() && isValidId(adminUid) && (request.auth.uid == adminUid || isAdmin());
+      allow list: if isSignedIn() && isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming())
+        && incoming().createdAt == request.time
+        && isBootstrappedAdmin();
+      allow update: if isSignedIn()
+        && isValidId(adminUid)
+        && isValidAdminUser(incoming())
+        && isBootstrappedAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role', 'addedBy']);
+      allow delete: if isSignedIn() && isValidId(adminUid) && isBootstrappedAdmin();
+    }
+  }
+}
